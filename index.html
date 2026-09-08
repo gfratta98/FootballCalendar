@@ -1,21 +1,297 @@
-VÁROSLIGET MINI ARENA — BUDAPEST
-Upcoming matches
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upcoming matches — Városliget Mini Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#010056;color:#fff;font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#00EEFF;text-decoration:none}
+  a:hover{color:#fff}
+  .mono{font-family:'JetBrains Mono',monospace}
+  @keyframes blink{50%{opacity:.2}}
+  @keyframes riseIn{from{transform:translateY(10px);opacity:0}}
+  @keyframes moveX{0%{left:0;opacity:0}5%{opacity:1}46%{left:100%}46.001%,88%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+  @keyframes arc{0%{transform:translateY(0) scale(1)}24%{transform:translateY(-34px) scale(.96)}40%{transform:translateY(-16px) scale(.92)}48%{transform:translateY(-2px) scale(.9)}58%{transform:translateY(-12px) scale(.88)}72%,100%{transform:translateY(-3px) scale(.88)}}
+  @keyframes spin{to{transform:rotate(760deg)}}
+  @keyframes netShake{0%,40%{transform:none}46%{transform:skewX(3deg) scaleX(1.03)}54%{transform:skewX(-1.6deg) scaleX(.99)}64%{transform:skewX(.6deg)}100%{transform:none}}
+  @keyframes fall{0%,38%{transform:translate(0,-34px) rotate(0deg);opacity:0}41%{transform:translate(0,-26px) rotate(20deg);opacity:1}86%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+  @keyframes flash{0%,38%{opacity:0}44%{opacity:.6}100%{opacity:0}}
+  .page{min-height:100vh;background:radial-gradient(90% 50% at 50% -12%, rgba(2,50,255,.55), transparent 68%),linear-gradient(180deg,#01186B,#010056 46%);padding:0 20px 72px}
+  .wrap{max-width:620px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:46px 2px 28px}
+  .kicker{font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#00EEFF;margin:0}
+  h1{font-size:clamp(34px,8.5vw,46px);font-weight:500;line-height:1.02;letter-spacing:-.035em;margin:10px 0 0}
+  .clock{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#00EEFF}
+  .dot{width:5px;height:5px;border-radius:50%;background:#FF0045;animation:blink 2.2s ease-in-out infinite}
+  .card{position:relative;overflow:hidden;border-radius:20px;padding:24px 24px 0;margin-bottom:26px;border:1px solid rgba(0,238,255,.28);background:linear-gradient(180deg,#0232FF,#011A9E 58%,#010056);box-shadow:0 30px 70px -40px rgba(2,50,255,.95);animation:riseIn .45s cubic-bezier(.2,.8,.3,1)}
+  .row-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#00EEFF}
+  .label .dot{animation-duration:1.6s}
+  .rel{font-size:12px;color:#00EEFF;letter-spacing:.04em}
+  .date-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:18px}
+  .big{font-size:clamp(62px,17vw,86px);font-weight:500;line-height:.82;letter-spacing:-.05em}
+  .mo{font-size:clamp(17px,4vw,21px);font-weight:500;line-height:1.15;letter-spacing:-.02em}
+  .mo span{display:block;color:#00EEFF;font-weight:400}
+  .time{font-size:22px;font-weight:500;letter-spacing:-.02em}
+  .time small{font-size:13px;color:#00EEFF;margin-left:8px}
+  .count{display:flex;gap:26px;margin-top:22px;padding:16px 0;border-top:1px solid rgba(0,238,255,.24);border-bottom:1px solid rgba(0,238,255,.24)}
+  .count b{display:block;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:400;line-height:1;letter-spacing:-.02em}
+  .count i{display:block;font-style:normal;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#00EEFF;margin-top:7px}
+  .stage{position:relative;height:152px;margin:0 -24px;overflow:hidden}
+  .ground{position:absolute;left:0;right:0;bottom:28px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,238,255,.4) 25%,rgba(0,238,255,.4))}
+  .flash{position:absolute;right:8px;bottom:20px;width:200px;height:126px;pointer-events:none;animation:flash 4.2s cubic-bezier(.3,.7,.4,1) infinite;background:radial-gradient(48% 55% at 45% 60%,rgba(0,238,255,.55),transparent 72%)}
+  .goal{position:absolute;right:16px;bottom:28px;overflow:visible;animation:netShake 4.2s cubic-bezier(.25,.8,.3,1) infinite;transform-origin:left bottom}
+  .confetti{position:absolute;right:196px;bottom:126px;width:0;height:0;z-index:3}
+  .confetti span{position:absolute;animation:fall 4.2s cubic-bezier(.25,.6,.4,1) infinite}
+  .lane{position:absolute;left:24px;right:124px;bottom:34px;height:22px;z-index:2}
+  .ball-x{position:absolute;left:0;top:0;width:22px;height:22px;animation:moveX 4.2s cubic-bezier(.35,.62,.4,1) infinite}
+  .ball-y{position:relative;width:22px;height:22px;animation:arc 4.2s cubic-bezier(.4,.7,.5,1) infinite}
+  .ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#9FB3FF 84%);box-shadow:0 6px 14px -7px rgba(1,0,86,.95);animation:spin 4.2s linear infinite}
+  .ball span{position:absolute;top:7px;left:7px;width:8px;height:8px;background:#010056;clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)}
+  .kickoff{position:absolute;left:24px;bottom:10px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#00EEFF;opacity:.55}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0 20px;border-top:1px solid rgba(0,238,255,.24)}
+  .card-foot span{font-size:13px;color:#00EEFF}
+  .cta{font-family:inherit;font-size:14px;font-weight:600;color:#fff;background:#FF0045;border:0;cursor:pointer;padding:11px 18px;border-radius:10px;transition:transform .14s ease,filter .18s ease}
+  .cta:hover{filter:brightness(1.15);transform:translateY(-1px)}
+  .cta:active{transform:scale(.97)}
+  .tabs{display:flex;gap:20px;border-bottom:1px solid rgba(0,238,255,.24);margin-bottom:20px}
+  .tabs button{border:0;background:transparent;cursor:pointer;padding:0 0 12px;font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,238,255,.7);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .18s ease}
+  .tabs button:hover{color:#fff}
+  .tabs button[aria-selected="true"]{color:#fff;border-bottom-color:#9A00FF}
+  .tabs em{font-family:'JetBrains Mono',monospace;font-style:normal;opacity:.6}
+  .group{margin-bottom:24px}
+  .group>p{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#00EEFF;margin:0 2px 10px}
+  .group>p .rule{flex:1;height:1px;background:rgba(0,238,255,.2)}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .item{border:1px solid rgba(0,238,255,.18);border-radius:14px;background:rgba(2,50,255,.14);overflow:hidden;transition:border-color .2s ease,background .2s ease}
+  .item:hover{border-color:rgba(0,238,255,.5);background:rgba(2,50,255,.3)}
+  .item.past{opacity:.42}
+  .item-head{display:flex;align-items:center;gap:16px;padding:14px 16px;cursor:pointer}
+  .daycol{flex:0 0 44px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .daycol b{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:400;line-height:1;letter-spacing:-.03em}
+  .daycol i{font-style:normal;font-size:10px;font-weight:500;color:#00EEFF;letter-spacing:.14em}
+  .vr{flex:0 0 1px;align-self:stretch;background:rgba(0,238,255,.24)}
+  .meta{flex:1;min-width:0}
+  .meta b{display:block;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:400;letter-spacing:-.01em}
+  .item.past .meta b{text-decoration:line-through}
+  .meta i{display:block;font-style:normal;font-size:12px;color:#00EEFF;opacity:.75;margin-top:3px}
+  .act{flex:0 0 auto;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#9A00FF}
+  .item.past .act{color:rgba(0,238,255,.45)}
+  .item.open .act{color:#fff}
+  .panel{display:none;flex-direction:column;gap:10px;padding:14px 16px 16px;border-top:1px solid rgba(0,238,255,.24)}
+  .item.open .panel{display:flex}
+  .panel p{font-size:12px;color:#00EEFF;margin:0}
+  .panel .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .panel a,.panel button{flex:1;min-width:150px;text-align:center;font-family:inherit;font-size:14px;font-weight:600;padding:11px;border-radius:10px;cursor:pointer}
+  .panel a{background:#9A00FF;color:#fff;border:0}
+  .panel a:hover{filter:brightness(1.15);color:#fff}
+  .panel button{background:transparent;color:#00EEFF;border:1px solid rgba(0,238,255,.45)}
+  .panel button:hover{background:rgba(0,238,255,.14);color:#fff}
+  .empty{border:1px dashed rgba(0,238,255,.3);border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:24px}
+  .empty p:first-child{font-size:17px;font-weight:500;letter-spacing:-.02em;margin:0}
+  .empty p:last-child{font-size:12px;color:#00EEFF;margin:6px 0 0}
+  footer{margin-top:6px;padding-top:20px;border-top:1px solid rgba(0,238,255,.24)}
+  .pips{display:flex;gap:4px;margin-bottom:12px}
+  .pips span{height:3px;flex:1;border-radius:2px;background:rgba(0,238,255,.22)}
+  .pips span.on{background:#9A00FF}
+  footer p{font-family:'JetBrains Mono',monospace;font-size:12px;color:#00EEFF;line-height:1.7;margin:0}
+</style>
+</head>
+<body>
+<div class="page"><div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Városliget Mini Arena — Budapest</p>
+      <h1>Upcoming matches</h1>
+    </div>
+    <span class="clock mono"><span class="dot"></span><span id="clock">--:--</span></span>
+  </header>
 
---:--
+  <section class="card">
+    <div class="row-top">
+      <span class="label"><span class="dot"></span><span id="next-label">Next match</span></span>
+      <span class="rel mono" id="next-rel"></span>
+    </div>
+    <div class="date-row">
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <span class="big" id="next-day">--</span>
+        <span class="mo" id="next-month">—<span id="next-weekday">—</span></span>
+      </div>
+      <span class="time mono" id="next-time">--:--<small id="next-dur"></small></span>
+    </div>
+    <div class="count" id="countdown"></div>
 
-NEXT MATCH
+    <div class="stage">
+      <div class="ground"></div>
+      <div class="flash"></div>
+      <svg class="goal" viewBox="0 0 172 108" width="172" height="108">
+        <defs>
+          <pattern id="ucl-net" width="11" height="11" patternUnits="userSpaceOnUse">
+            <path d="M11 0V11M0 11H11" stroke="#00EEFF" stroke-opacity=".42" stroke-width="1" fill="none"></path>
+          </pattern>
+        </defs>
+        <polygon points="4,5 4,103 168,103" fill="url(#ucl-net)"></polygon>
+        <polygon points="4,5 4,103 168,103" fill="#0232FF" fill-opacity=".14"></polygon>
+        <line x1="4" y1="4" x2="168" y2="103" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="4" y1="103" x2="168" y2="103" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></line>
+        <line x1="4" y1="3" x2="4" y2="104" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></line>
+        <circle cx="4" cy="103" r="5" fill="#0232FF"></circle>
+        <circle cx="4" cy="5" r="5" fill="#0232FF"></circle>
+        <circle cx="168" cy="103" r="4" fill="#0232FF"></circle>
+      </svg>
+      <div class="confetti" id="confetti"></div>
+      <div class="lane">
+        <div class="ball-x"><div class="ball-y"><div class="ball"><span></span></div></div></div>
+      </div>
+      <div class="kickoff">Kick-off</div>
+    </div>
 
---
-—
-—
---:--
+    <div class="card-foot">
+      <span id="next-doors">Doors —</span>
+      <button class="cta" id="next-cta">Add to calendar</button>
+    </div>
+  </section>
 
+  <div class="tabs" id="tabs"></div>
+  <div id="groups"></div>
+  <div class="empty" id="empty" hidden><p></p><p></p></div>
+  <footer><div class="pips" id="pips"></div><p id="season"></p></footer>
+</div></div>
 
+<script>
+const MATCHES = [
+  ["2026-09-12","14:45","15:00"],
+  ["2026-09-19","18:45","20:00"],
+  ["2026-09-27","17:45","19:00"],
+  ["2026-10-03","16:45","18:00"],
+  ["2026-10-10","17:45","19:00"],
+  ["2026-10-17","17:45","19:00"],
+  ["2026-10-25","19:45","21:00"],
+  ["2026-10-31","17:45","19:00"]
+];
+const VENUE="Városliget Mini Arena, Budapest", TZ="Europe/Budapest", TITLE="Match — Városliget Mini Arena";
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const pad=n=>String(n).padStart(2,"0");
+const COLORS=["#00EEFF","#9A00FF","#0232FF","#FFFFFF"];
+let filter="Upcoming", open=null;
 
+(function confetti(){
+  const host=document.getElementById("confetti");
+  for(let i=0;i<20;i++){
+    const s=document.createElement("span"), round=i%4===0;
+    s.style.width=round?"4px":"6px"; s.style.height=round?"4px":"3px";
+    s.style.borderRadius=round?"50%":"1px";
+    s.style.background=COLORS[i%COLORS.length];
+    s.style.setProperty("--dx",(-46+((i*19)%96))+"px");
+    s.style.setProperty("--dy",(28+((i*11)%24))+"px");
+    s.style.setProperty("--rot",((i%2?1:-1)*(180+i*32))+"deg");
+    host.appendChild(s);
+  }
+})();
 
+const parse=([f,start,end])=>{
+  const [y,m,d]=f.split("-").map(Number), [h,mi]=start.split(":").map(Number), [eh,em]=end.split(":").map(Number);
+  const kick=new Date(y,m-1,d,h,mi);
+  return {y,m,d,end,kick,from:kick,until:new Date(y,m-1,d,eh,em),show:start,id:f,weekday:DAYS[kick.getDay()]};
+};
+const ALL=MATCHES.map(parse).sort((a,b)=>a.kick-b.kick);
+const stamp=(p,t)=>`${p.y}${pad(p.m)}${pad(p.d)}T${t.replace(":","")}00`;
+const gcal=p=>"https://calendar.google.com/calendar/render?"+new URLSearchParams({
+  action:"TEMPLATE",text:TITLE,dates:`${stamp(p,p.show)}/${stamp(p,p.end)}`,ctz:TZ,location:VENUE,
+  details:"Pitch booking — Városliget Mini Arena."});
+function ics(p){
+  const body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//matches//EN","BEGIN:VEVENT",
+    `UID:${stamp(p,p.show)}@varosliget`,`DTSTART:${stamp(p,p.show)}`,`DTEND:${stamp(p,p.end)}`,
+    `SUMMARY:${TITLE}`,`LOCATION:${VENUE}`,
+    "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Match soon","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([body],{type:"text/calendar"}));
+  a.download=`match-${p.y}-${pad(p.m)}-${pad(p.d)}.ics`; a.click(); URL.revokeObjectURL(a.href);
+}
 
-KICK-OFF
-Doors —
-Add to calendar
+function render(){
+  const now=new Date(), past=p=>p.until<now, next=ALL.find(p=>!past(p)), played=ALL.filter(past).length;
+  document.getElementById("clock").textContent=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 
+  const live=next && now>=next.from && now<=next.until;
+  const s=next?Math.max(0,Math.floor((next.from-now)/1000)):0;
+  document.getElementById("next-label").textContent=live?"Playing now":"Next match";
+  document.getElementById("countdown").innerHTML= live
+    ? '<div><b>—</b><i>on the pitch now</i></div>'
+    : [[pad(Math.floor(s/86400)),"days"],[pad(Math.floor(s/3600)%24),"hrs"],[pad(Math.floor(s/60)%60),"min"],[pad(s%60),"sec"]]
+        .map(([v,l])=>`<div><b>${v}</b><i>${l}</i></div>`).join("");
 
+  if(next){
+    document.getElementById("next-day").textContent=pad(next.d);
+    document.getElementById("next-month").innerHTML=`${MONTHS[next.m-1]}<span>${next.weekday}</span>`;
+    document.getElementById("next-time").innerHTML=`${next.show}<small>→ ${next.end}</small>`;
+    document.getElementById("next-doors").textContent=`Doors ${next.show} · 60 min pitch`;
+    const days=Math.round((new Date(next.kick).setHours(0,0,0,0)-new Date(now).setHours(0,0,0,0))/864e5);
+    document.getElementById("next-rel").textContent=live?"":(days===0?"Today":days===1?"Tomorrow":`In ${days} days`);
+    document.getElementById("next-cta").onclick=()=>{open=open===next.id?null:next.id;render();
+      document.querySelector(`[data-id="${next.id}"]`)?.scrollIntoView?.call;};
+  }
+
+  const counts={Upcoming:ALL.length-played,Played:played,All:ALL.length};
+  document.getElementById("tabs").innerHTML=["Upcoming","Played","All"].map(l=>
+    `<button aria-selected="${filter===l}" data-tab="${l}">${l} <em>${pad(counts[l])}</em></button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{filter=b.dataset.tab;render();});
+
+  const shown=ALL.filter(p=>filter==="All"||(filter==="Played"?past(p):!past(p)));
+  const groups=[];
+  shown.forEach(p=>{
+    const label=`${MONTHS[p.m-1]} ${p.y}`;
+    let g=groups[groups.length-1];
+    if(!g||g.label!==label){g={label,items:[]};groups.push(g);}
+    g.items.push(p);
+  });
+  document.getElementById("groups").innerHTML=groups.map(g=>`
+    <div class="group">
+      <p>${g.label}<span class="rule"></span><em class="mono" style="font-style:normal">${pad(g.items.length)}</em></p>
+      <div class="list">${g.items.map(p=>{
+        const isPast=past(p), isOpen=open===p.id;
+        return `<div class="item ${isPast?"past":""} ${isOpen?"open":""}" data-id="${p.id}">
+          <div class="item-head" data-toggle="${p.id}">
+            <span class="daycol"><b>${pad(p.d)}</b><i>${p.weekday.slice(0,3).toUpperCase()}</i></span>
+            <span class="vr"></span>
+            <span class="meta"><b>${p.show}–${p.end}</b><i>${isPast?"Played":`${p.weekday} · kick-off ${p.show}`}</i></span>
+            <span class="act">${isPast?"Done":(isOpen?"Close":"Add")}</span>
+          </div>
+          <div class="panel">
+            <p>${VENUE} · doors ${p.show}</p>
+            <div class="btns">
+              <a href="${gcal(p)}" target="_blank" rel="noopener">Google Calendar</a>
+              <button data-ics="${p.id}">Apple / Outlook (.ics)</button>
+            </div>
+          </div>
+        </div>`;}).join("")}</div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-toggle]").forEach(el=>el.onclick=()=>{
+    open=open===el.dataset.toggle?null:el.dataset.toggle;render();});
+  document.querySelectorAll("[data-ics]").forEach(el=>el.onclick=e=>{
+    e.stopPropagation();ics(ALL.find(p=>p.id===el.dataset.ics));});
+
+  const empty=document.getElementById("empty");
+  empty.hidden=groups.length>0;
+  if(groups.length===0){
+    empty.children[0].textContent=filter==="Played"?"No matches played yet":"Nothing booked here";
+    empty.children[1].textContent=filter==="Played"
+      ?"Finished matches collect here once the season starts."
+      :"Add a booking and it shows up in this list.";
+  }
+  document.getElementById("pips").innerHTML=ALL.map((p,i)=>`<span class="${i<played?"on":""}"></span>`).join("");
+  document.getElementById("season").textContent=`${pad(played)} played / ${pad(ALL.length-played)} to go`;
+}
+render();
+setInterval(render,1000);
+</script>
+</body>
+</html>
