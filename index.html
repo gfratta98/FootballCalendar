@@ -58,11 +58,11 @@ h1.over{font-size:clamp(72px,8.6vw,116px);line-height:.92}
 .count div{font-size:14px;color:var(--soft)}
 .count div+div{border-left:1px solid var(--edge)}
 .count b{display:block;font-weight:800;font-size:32px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts{display:grid;gap:12px;max-width:400px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border-radius:99px;border:1px solid var(--edge);background:var(--glass);box-shadow:var(--shine);color:#fff;text-decoration:none;transition:transform .15s,background .2s}
 .btn.main{background:#fff;border-color:#fff;color:var(--night)}
 .btn:active,.pay:active{transform:scale(.96)}
-.pay{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:400px;min-height:62px;margin-top:12px;padding:9px 26px;border:1.5px solid transparent;border-radius:99px;color:#fff;font-weight:700;line-height:1.2;text-decoration:none;transition:transform .15s,filter .2s;-webkit-tap-highlight-color:transparent;
+.pay{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:9px 26px;border:1.5px solid transparent;border-radius:99px;color:#fff;font-weight:700;line-height:1.2;text-decoration:none;transition:transform .15s,filter .2s;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(100deg,#0E1270,#2A1078) padding-box,linear-gradient(100deg,#00E5FF,#5B7BFF,#C45BFF,#FF5BAE,#FFC27A) border-box}
 .pay span+span{text-align:right;font-size:13px;font-weight:500;color:var(--soft)}
 .pay b{display:block;font-size:19px;font-weight:900;color:#fff}
@@ -128,11 +128,8 @@ dialog>p{margin:4px 0 22px;color:var(--soft);font-weight:400}
 dialog .opts{display:grid;gap:10px}
 dialog .btn{width:100%}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#fff;color:var(--night);padding:12px 22px;border-radius:99px;font-weight:500;transition:transform .25s;visibility:hidden}
-.toast.on{transform:translate(-50%,0);visibility:visible}
-
 @media(min-width:620px){dialog{max-width:400px;margin:auto;border-radius:28px;border-bottom:1px solid var(--edge);padding:30px}}
-@media(max-width:619px){.tabs{width:100%}.tabs button{flex:1 1 auto;padding-inline:4px;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.beam{opacity:.26}.acts .btn{flex:1 1 auto}.count,.pay{max-width:none}.orb{width:min(100%,420px)}}
+@media(max-width:619px){.tabs{width:100%}.tabs button{flex:1 1 auto;padding-inline:4px;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.beam{opacity:.26}.count,.acts{max-width:none}.orb{width:min(100%,420px)}}
 @media(min-width:700px){.stage canvas{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 25%,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 25%,#000 58%)}}
 @media(min-width:700px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}}
 @media(min-width:900px){.month{grid-template-columns:200px minmax(0,1fr);gap:24px}.month h3{padding-top:22px}.month h3 span{display:block}}
@@ -155,9 +152,8 @@ dialog .btn{width:100%}
         </div>
         <div class="acts">
           <button class="btn main" id="add">Add to calendar</button>
-          <button class="btn" id="share">Share</button>
+          <a class="pay" id="pay" target="_blank" rel="noopener"><span>Pay with Revolut</span><span><b id="price"></b>per match</span></a>
         </div>
-        <a class="pay" id="pay" target="_blank" rel="noopener"><span>Pay with Revolut</span><span><b id="price"></b>per match</span></a>
       </div>
       <div class="orb" id="orb">
         <canvas id="ball" role="img" aria-label="A glass football turning slowly, with a match date on each panel. The same dates are in the list below."></canvas>
@@ -188,11 +184,12 @@ dialog .btn{width:100%}
     <button class="btn" id="s-close">Close</button>
   </div>
 </dialog>
-<div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ===== EDIT HERE =====
-   Matches: one line each → ["YYYY-MM-DD","start","end"], Budapest time */
+   Matches: one line each → ["YYYY-MM-DD","start","end"], Budapest time.
+   Copy the times exactly as they are on the booking ticket: the page itself
+   shows every start EARLY minutes before (18:30 on the ticket → 18:15 here) */
 const MATCHES = [
   ["2027-01-10","18:30","19:30"],
   ["2027-01-17","18:30","19:30"],
@@ -201,6 +198,7 @@ const MATCHES = [
   ["2027-03-28","20:00","21:00"],
   ["2027-04-03","20:00","21:00"]
 ];
+const EARLY = 15;
 const PRICE = "850 HUF", PAY_LINK = "https://revolut.me/guidofratta";
 /* ===================== */
 {
@@ -215,7 +213,8 @@ const instant=(date,time)=>{const u=Date.parse(`${date}T${time}:00Z`);return u-o
 const fmt=o=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,...o});return t=>f.format(t);};
 const weekday=fmt({weekday:"long"}), month=fmt({month:"long"}), mon=fmt({month:"short"}), year=fmt({year:"numeric"}), hhmm=fmt({hour:"2-digit",minute:"2-digit"}), isoDay=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format;
 
-const ALL=MATCHES.map(([id,start,end])=>({id,start,end,day:+id.slice(8),from:instant(id,start),to:instant(id,end)})).sort((a,b)=>a.from-b.from);
+const ALL=MATCHES.map(([id,booked,end])=>{const from=instant(id,booked)-EARLY*60000;
+  return {id,booked,start:hhmm(from),end,day:+id.slice(8),from,to:instant(id,end)};}).sort((a,b)=>a.from-b.from);
 const isPast=m=>m.to<=Date.now();
 const nextUp=()=>ALL.find(m=>!isPast(m));
 const long=m=>`${weekday(m.from)} ${m.day} ${month(m.from)}`;
@@ -225,7 +224,7 @@ const utc=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,"");
 const google=m=>"https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:TITLE,dates:`${utc(m.from)}/${utc(m.to)}`,ctz:TZ,location:VENUE});
 function ics(ms){
   const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//varosliget//matches//EN",
-    ...ms.flatMap(m=>["BEGIN:VEVENT",`UID:${m.id}-${m.start.replace(":","")}@varosliget`,`DTSTAMP:${utc(Date.now())}`,`DTSTART:${utc(m.from)}`,`DTEND:${utc(m.to)}`,
+    ...ms.flatMap(m=>["BEGIN:VEVENT",`UID:${m.id}-${m.booked.replace(":","")}@varosliget`,`DTSTAMP:${utc(Date.now())}`,`DTSTART:${utc(m.from)}`,`DTEND:${utc(m.to)}`,
       `SUMMARY:${TITLE}`,`LOCATION:${VENUE.replace(/,/g,"\\,")}`,"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:Match in one hour","END:VALARM","END:VEVENT"]),
     "END:VCALENDAR",""].join("\r\n");
   const a=document.createElement("a"), url=URL.createObjectURL(new Blob([text],{type:"text/calendar"}));
@@ -253,14 +252,6 @@ $("sheet").onclick=e=>{if(e.target===$("sheet")){const r=$("sheet").getBoundingC
   if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)$("sheet").close();}};
 document.addEventListener("click",e=>{const el=e.target.closest("[data-m]");if(el)openSheet(ALL.find(m=>m.id===el.dataset.m));});
 
-let toastTimer;
-const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("on"),2400);};
-$("share").onclick=async()=>{
-  const n=nextUp(), text=n?`Next match: ${long(n)}, ${n.start} to ${n.end}. ${VENUE}`:`Match calendar, ${VENUE}`;
-  try{ if(navigator.share) await navigator.share({title:document.title,text,url:location.href});
-    else{await navigator.clipboard.writeText(`${text}\n${location.href}`);toast("Copied, ready to paste");} }
-  catch(e){ if(e.name!=="AbortError") toast("Could not share from this browser"); }
-};
 $("add").onclick=()=>{const n=nextUp();if(n)openSheet(n);};
 $("all").onclick=()=>ics(ALL.filter(m=>!isPast(m)));
 
