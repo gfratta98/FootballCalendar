@@ -61,7 +61,12 @@ h1.over{font-size:clamp(72px,8.6vw,116px);line-height:.92}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border-radius:99px;border:1px solid var(--edge);background:var(--glass);box-shadow:var(--shine);color:#fff;text-decoration:none;transition:transform .15s,background .2s}
 .btn.main{background:#fff;border-color:#fff;color:var(--night)}
-.btn:active{transform:scale(.96)}
+.btn:active,.pay:active{transform:scale(.96)}
+.pay{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:400px;min-height:62px;margin-top:12px;padding:9px 26px;border:1.5px solid transparent;border-radius:99px;color:#fff;font-weight:700;line-height:1.2;text-decoration:none;transition:transform .15s,filter .2s;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(100deg,#0E1270,#2A1078) padding-box,linear-gradient(100deg,#00E5FF,#5B7BFF,#C45BFF,#FF5BAE,#FFC27A) border-box}
+.pay span+span{text-align:right;font-size:13px;font-weight:500;color:var(--soft)}
+.pay b{display:block;font-size:19px;font-weight:900;color:#fff}
+@media(hover:hover){.pay:hover{filter:brightness(1.3)}}
 @media(hover:hover){.btn:hover{background:rgba(255,255,255,.18)}.btn.main:hover{background:#D5F9FF}}
 
 .name{display:flex;align-items:center;gap:11px;color:#fff;font-weight:700}
@@ -127,7 +132,7 @@ dialog .btn{width:100%}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 
 @media(min-width:620px){dialog{max-width:400px;margin:auto;border-radius:28px;border-bottom:1px solid var(--edge);padding:30px}}
-@media(max-width:619px){.tabs{width:100%}.tabs button{flex:1 1 auto;padding-inline:4px;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.beam{opacity:.26}.acts .btn{flex:1 1 auto}.count{max-width:none}.orb{width:min(100%,420px)}}
+@media(max-width:619px){.tabs{width:100%}.tabs button{flex:1 1 auto;padding-inline:4px;font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.beam{opacity:.26}.acts .btn{flex:1 1 auto}.count,.pay{max-width:none}.orb{width:min(100%,420px)}}
 @media(min-width:700px){.stage canvas{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 25%,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 25%,#000 58%)}}
 @media(min-width:700px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}}
 @media(min-width:900px){.month{grid-template-columns:200px minmax(0,1fr);gap:24px}.month h3{padding-top:22px}.month h3 span{display:block}}
@@ -152,6 +157,7 @@ dialog .btn{width:100%}
           <button class="btn main" id="add">Add to calendar</button>
           <button class="btn" id="share">Share</button>
         </div>
+        <a class="pay" id="pay" target="_blank" rel="noopener"><span>Pay with Revolut</span><span><b id="price"></b>per match</span></a>
       </div>
       <div class="orb" id="orb">
         <canvas id="ball" role="img" aria-label="A glass football turning slowly, with a match date on each panel. The same dates are in the list below."></canvas>
@@ -178,24 +184,25 @@ dialog .btn{width:100%}
   <div class="opts">
     <a class="btn main" id="s-google" target="_blank" rel="noopener">Google Calendar</a>
     <button class="btn" id="s-ics">Apple or Outlook (.ics)</button>
+    <a class="btn" id="s-pay" target="_blank" rel="noopener"></a>
     <button class="btn" id="s-close">Close</button>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ===== MATCHES: one line each → ["YYYY-MM-DD","start","end"], Budapest time ===== */
+/* ===== EDIT HERE =====
+   Matches: one line each → ["YYYY-MM-DD","start","end"], Budapest time */
 const MATCHES = [
-  ["2026-09-12","14:45","16:00"],
-  ["2026-09-19","18:45","20:00"],
-  ["2026-09-27","17:45","19:00"],
-  ["2026-10-03","16:45","18:00"],
-  ["2026-10-10","17:45","19:00"],
-  ["2026-10-17","17:45","19:00"],
-  ["2026-10-25","19:45","21:00"],
-  ["2026-10-31","17:45","19:00"]
+  ["2027-01-10","18:30","19:30"],
+  ["2027-01-17","18:30","19:30"],
+  ["2027-01-24","18:30","19:30"],
+  ["2027-01-31","18:30","19:30"],
+  ["2027-03-28","20:00","21:00"],
+  ["2027-04-03","20:00","21:00"]
 ];
-/* ================================================================================ */
+const PRICE = "850 HUF", PAY_LINK = "https://revolut.me/guidofratta";
+/* ===================== */
 {
 const VENUE="Városliget Mini Arena, Budapest", TZ="Europe/Budapest", TITLE="Match at Városliget Mini Arena";
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
@@ -227,6 +234,8 @@ function ics(ms){
 }
 
 /* Match sheet */
+$("price").textContent=PRICE; $("s-pay").textContent=`Pay ${PRICE} with Revolut`;
+$("pay").href=$("s-pay").href=PAY_LINK;
 let current=null;
 function openSheet(m){
   current=m; const past=isPast(m);
@@ -234,6 +243,7 @@ function openSheet(m){
   $("s-text").textContent=`${weekday(m.from)}, ${m.start} to ${m.end}. ${past?"Already played.":VENUE+"."}`;
   $("s-google").hidden=$("s-ics").hidden=past;
   $("s-google").href=google(m);
+  $("s-pay").classList.toggle("main",past);   // once a match is over, paying is what is left to do
   $("sheet").showModal();
 }
 $("s-ics").onclick=()=>{ics([current]);$("sheet").close();};
